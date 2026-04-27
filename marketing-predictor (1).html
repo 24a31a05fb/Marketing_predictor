@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdPulse — Marketing Content Predictor</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eaf1fb;
+    --surface: #f4f8fe;
+    --card: #ffffff;
+    --border: #cdd9f0;
+    --sidebar-bg: #0c1a3a;
+    --sidebar-border: #1a2d57;
+    --sidebar-item: #7b93c8;
+    --sidebar-item-hover: #afc3e8;
+    --sidebar-active-bg: #1a4bdb;
+    --sidebar-active-text: #ffffff;
+    --accent: #1a4bdb;
+    --accent-light: #e5ecfb;
+    --accent-hover: #1640c0;
+    --accent2: #22c55e;
+    --accent2-light: #dcfce7;
+    --warn: #f59e0b;
+    --warn-light: #fef3c7;
+    --red: #ef4444;
+    --red-light: #fee2e2;
+    --text: #0c1a3a;
+    --text2: #4a5e8a;
+    --muted: #8a9bbf;
+    --shadow: 0 1px 3px rgba(12,26,58,0.07), 0 4px 16px rgba(12,26,58,0.06);
+    --shadow-lg: 0 4px 24px rgba(12,26,58,0.12), 0 1px 4px rgba(12,26,58,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* subtle dot-grid background */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: radial-gradient(circle, rgba(26,75,219,0.07) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+  }
+
+  /* ---- AUTH SCREENS ---- */
+  .auth-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .auth-glow {
+    position: fixed;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(26,75,219,0.10) 0%, transparent 70%);
+    pointer-events: none;
+    top: -80px; right: -80px;
+    animation: float 9s ease-in-out infinite;
+  }
+  .auth-glow2 {
+    background: radial-gradient(circle, rgba(34,197,94,0.08) 0%, transparent 70%);
+    top: auto; right: auto;
+    bottom: -80px; left: -80px;
+    animation: float 12s ease-in-out infinite reverse;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-24px) scale(1.04); }
+  }
+
+  .auth-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3rem;
+    width: 100%;
+    max-width: 460px;
+    position: relative;
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.45s cubic-bezier(0.16,1,0.3,1);
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    box-shadow: 0 2px 8px rgba(26,75,219,0.3);
+  }
+  .logo-text {
+    font-weight: 800;
+    font-size: 1.45rem;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  .logo-text span { color: var(--accent); }
+
+  .auth-title {
+    font-weight: 800;
+    font-size: 1.75rem;
+    margin-bottom: 0.4rem;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  .auth-sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.75rem; }
+
+  .form-group { margin-bottom: 1.1rem; }
+  .form-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text2);
+    margin-bottom: 0.45rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 0.8rem 1rem;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.93rem;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    outline: none;
+  }
+  .form-group input::placeholder, .form-group textarea::placeholder { color: var(--muted); }
+  .form-group select option { background: #fff; color: var(--text); }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--accent);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(26,75,219,0.12);
+  }
+  .form-group select { cursor: pointer; }
+  .form-group textarea { resize: vertical; min-height: 100px; }
+  .password-field {
+    position: relative;
+  }
+  .password-field input {
+    padding-right: 4.5rem;
+  }
+  .password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.7rem;
+    transform: translateY(-50%);
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text2);
+    border-radius: 8px;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .password-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .btn {
+    width: 100%;
+    padding: 0.875rem;
+    border-radius: 11px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.18s;
+    letter-spacing: -0.01em;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(26,75,219,0.28);
+  }
+  .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(26,75,219,0.34); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-secondary {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--text2);
+    margin-top: 0.75rem;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+  .auth-switch {
+    text-align: center;
+    margin-top: 1.25rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .auth-switch a { color: var(--accent); cursor: pointer; font-weight: 600; text-decoration: none; }
+  .auth-switch a:hover { text-decoration: underline; }
+
+  .error-msg {
+    background: var(--red-light);
+    border: 1px solid rgba(239,68,68,0.25);
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    font-size: 0.84rem;
+    color: var(--red);
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  /* ---- MAIN APP ---- */
+  .app-shell { display: none; min-height: 100vh; position: relative; z-index: 1; }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed; top: 0; left: 0;
+    width: 240px; height: 100vh;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--sidebar-border);
+    display: flex; flex-direction: column;
+    padding: 1.5rem 1.25rem;
+    z-index: 100;
+  }
+  .sidebar .logo { margin-bottom: 2.5rem; }
+  .sidebar .logo-text { color: #fff; }
+  .sidebar .logo-text span { color: #5b9cf6; }
+
+  .nav-section-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #3a5280;
+    padding: 0 0.75rem;
+    margin: 1rem 0 0.5rem;
+  }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0.7rem 0.875rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--sidebar-item);
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: var(--sidebar-item-hover); }
+  .nav-item.active { background: var(--sidebar-active-bg); color: var(--sidebar-active-text); font-weight: 700; box-shadow: 0 2px 10px rgba(26,75,219,0.35); }
+  .nav-item .nav-icon { font-size: 1rem; width: 20px; text-align: center; flex-shrink: 0; }
+
+  .sidebar-bottom {
+    margin-top: auto;
+    border-top: 1px solid var(--sidebar-border);
+    padding-top: 1rem;
+  }
+  .user-chip {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0.7rem 0.875rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .user-chip:hover { background: rgba(255,255,255,0.07); }
+  .avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.82rem;
+    color: white; flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(26,75,219,0.4);
+  }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-weight: 600; font-size: 0.88rem; color: #c8d8f5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-role { font-size: 0.72rem; color: #3a5280; }
+
+  /* Main content */
+  .main-content {
+    margin-left: 240px;
+    padding: 2.5rem 3rem;
+    min-height: 100vh;
+    max-width: calc(1200px + 240px);
+  }
+
+  .page-header { margin-bottom: 2rem; }
+  .page-header-row { display: flex; align-items: flex-end; justify-content: space-between; }
+  .page-title {
+    font-weight: 800;
+    font-size: 2rem;
+    color: var(--text);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .page-sub { color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem; }
+
+  /* Pages */
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Dashboard stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform 0.18s, box-shadow 0.18s;
+  }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--grad);
+  }
+  .stat-card.purple { --grad: linear-gradient(90deg, #1a4bdb, #6b8ef5); }
+  .stat-card.pink   { --grad: linear-gradient(90deg, #f59e0b, #fbbf24); }
+  .stat-card.green  { --grad: linear-gradient(90deg, #22c55e, #4ade80); }
+
+  .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; font-weight: 700; margin-bottom: 0.5rem; }
+  .stat-value { font-weight: 800; font-size: 2.2rem; color: var(--text); letter-spacing: -0.03em; line-height: 1; }
+  .stat-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.35rem; }
+
+  /* Cards */
+  .section-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    box-shadow: var(--shadow);
+  }
+  .section-card + .section-card { margin-top: 1.25rem; }
+  .section-card h3 {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+    display: flex; align-items: center; gap: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  /* Predictor */
+  .predictor-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .predictor-grid .full { grid-column: 1 / -1; }
+
+  /* Results panel */
+  .results-panel {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-top: 1.25rem;
+    display: none;
+    animation: fadeIn 0.35s ease;
+    box-shadow: var(--shadow);
+  }
+
+  .score-display {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+  }
+  .score-circle {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    position: relative;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+  }
+  .score-circle svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .score-circle .score-num { font-weight: 800; font-size: 1.9rem; position: relative; z-index: 1; color: var(--text); letter-spacing: -0.03em; }
+  .score-circle .score-label { font-size: 0.7rem; color: var(--muted); position: relative; z-index: 1; font-weight: 600; }
+
+  .score-info { flex: 1; }
+  .verdict-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 0.35rem 1rem;
+    border-radius: 100px;
+    font-size: 0.78rem; font-weight: 700;
+    margin-bottom: 0.6rem;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .verdict-badge.great { background: var(--accent2-light); color: #15803d; border: 1px solid rgba(34,197,94,0.3); }
+  .verdict-badge.ok    { background: var(--warn-light); color: #b45309; border: 1px solid rgba(245,158,11,0.3); }
+  .verdict-badge.poor  { background: var(--red-light); color: #dc2626; border: 1px solid rgba(239,68,68,0.3); }
+
+  .verdict-title { font-weight: 800; font-size: 1.3rem; margin-bottom: 0.35rem; color: var(--text); letter-spacing: -0.02em; }
+  .verdict-desc { color: var(--text2); font-size: 0.88rem; line-height: 1.55; }
+  .model-note {
+    margin-top: 0.85rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--text2);
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+  .model-note strong {
+    color: var(--text);
+  }
+
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .metric-box {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    text-align: center;
+  }
+  .metric-box .m-val { font-weight: 800; font-size: 1.25rem; color: var(--text); letter-spacing: -0.02em; }
+  .metric-box .m-key { font-size: 0.72rem; color: var(--muted); margin-top: 0.25rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+
+  /* Progress bar */
+  .progress-bar-wrap { background: var(--surface); border-radius: 100px; height: 7px; overflow: hidden; margin: 0.5rem 0 1.5rem; border: 1px solid var(--border); }
+  .progress-bar-fill { height: 100%; border-radius: 100px; transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+
+  /* Platform chips */
+  .platform-chips { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.75rem; }
+  .platform-chip {
+    display: flex; align-items: center; gap: 6px;
+    padding: 0.4rem 0.875rem;
+    border-radius: 100px;
+    border: 1.5px solid var(--border);
+    font-size: 0.82rem;
+    font-weight: 500;
+    background: var(--surface);
+    color: var(--text2);
+    transition: all 0.15s;
+  }
+  .platform-chip.recommended {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* AI section */
+  .ai-section { border-top: 1.5px solid var(--border); padding-top: 1.5rem; margin-top: 1.5rem; }
+  .ai-section h4 { font-weight: 700; font-size: 1rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; color: var(--text); }
+
+  .ai-content-box {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--text2);
+    min-height: 80px;
+    position: relative;
+  }
+
+  .ai-spinner { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.88rem; }
+  .spinner-dots { display: flex; gap: 4px; }
+  .spinner-dots span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: dot-bounce 1.4s ease-in-out infinite;
+  }
+  .spinner-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .spinner-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dot-bounce {
+    0%,80%,100% { transform: scale(0.6); opacity: 0.5; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* History table */
+  .history-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .history-table th {
+    text-align: left;
+    padding: 0.7rem 1rem;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    border-bottom: 2px solid var(--border);
+    font-weight: 700;
+    background: var(--surface);
+  }
+  .history-table td {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    color: var(--text);
+  }
+  .history-table tr:last-child td { border-bottom: none; }
+  .history-table tr:hover td { background: var(--surface); }
+
+  .score-pill {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 100px;
+    font-weight: 700;
+    font-size: 0.78rem;
+  }
+  .score-pill.high { background: var(--accent2-light); color: #15803d; }
+  .score-pill.mid  { background: var(--warn-light); color: #b45309; }
+  .score-pill.low  { background: var(--red-light); color: #dc2626; }
+
+  /* Tip cards */
+  .tips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+  .tip-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .tip-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .tip-card .tip-icon { font-size: 1.4rem; margin-bottom: 0.5rem; }
+  .tip-card h4 { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.35rem; color: var(--text); }
+  .tip-card p { font-size: 0.83rem; color: var(--text2); line-height: 1.55; }
+
+  /* Buttons */
+  .btn-sm {
+    padding: 0.6rem 1.25rem;
+    border-radius: 9px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.83rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex; align-items: center; gap: 6px;
+    letter-spacing: -0.01em;
+  }
+  .btn-sm.accent { background: var(--accent); color: white; box-shadow: 0 2px 8px rgba(26,75,219,0.25); }
+  .btn-sm.accent:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(26,75,219,0.32); }
+  .btn-sm.ghost { background: var(--card); border: 1.5px solid var(--border); color: var(--text2); }
+  .btn-sm.ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+  .tag {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: var(--accent-light);
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .text-truncate { max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .char-counter { font-size: 0.74rem; color: var(--muted); text-align: right; margin-top: 0.25rem; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.5rem;
+    box-shadow: var(--shadow-lg);
+    z-index: 1000;
+    display: none;
+    animation: slideInRight 0.3s ease;
+    max-width: 300px;
+  }
+  @keyframes slideInRight {
+    from { transform: translateX(80px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  .toast-title { font-weight: 700; margin-bottom: 0.2rem; color: var(--text); font-size: 0.9rem; }
+  .toast-body { font-size: 0.82rem; color: var(--muted); }
+
+  .divider { height: 1.5px; background: var(--border); margin: 1.5rem 0; }
+
+  /* Action row */
+  .action-row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .main-content { margin-left: 0; padding: 1.25rem; }
+    .predictor-grid, .stats-grid, .metrics-row, .tips-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Auth screens -->
+<div id="loginScreen" class="auth-screen">
+  <div class="auth-glow"></div>
+  <div class="auth-glow auth-glow2"></div>
+  <div class="auth-card">
+    <div class="logo">
+      <div class="logo-icon">📡</div>
+      <div class="logo-text">Ad<span>Pulse</span></div>
+    </div>
+    <h2 class="auth-title">Welcome back</h2>
+    <p class="auth-sub">Sign in to your marketing dashboard</p>
+    <div class="error-msg" id="loginError"></div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="loginEmail" placeholder="you@company.com">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <div class="password-field">
+        <input type="password" id="loginPassword" placeholder="••••••••">
+        <button type="button" class="password-toggle" onclick="togglePasswordVisibility('loginPassword', this)">Show</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="handleLogin()">Sign In →</button>
+    <button class="btn btn-secondary" onclick="demoLogin()">⚡ Try Demo Account</button>
+    <p class="auth-switch">No account? <a onclick="showRegister()">Create one free</a></p>
+  </div>
+</div>
+
+<div id="registerScreen" class="auth-screen" style="display:none">
+  <div class="auth-glow"></div>
+  <div class="auth-glow auth-glow2"></div>
+  <div class="auth-card">
+    <div class="logo">
+      <div class="logo-icon">📡</div>
+      <div class="logo-text">Ad<span>Pulse</span></div>
+    </div>
+    <h2 class="auth-title">Create account</h2>
+    <p class="auth-sub">Start predicting your ad performance</p>
+    <div class="error-msg" id="regError"></div>
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="regName" placeholder="Jane Smith">
+    </div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="regEmail" placeholder="you@company.com">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <div class="password-field">
+        <input type="password" id="regPassword" placeholder="Min 6 characters">
+        <button type="button" class="password-toggle" onclick="togglePasswordVisibility('regPassword', this)">Show</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="handleRegister()">Create Account →</button>
+    <p class="auth-switch">Already have an account? <a onclick="showLogin()">Sign in</a></p>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="appShell" class="app-shell">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">📡</div>
+      <div class="logo-text">Ad<span>Pulse</span></div>
+    </div>
+    <div class="nav-section-label">Menu</div>
+    <nav>
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <span class="nav-icon">🏠</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('predictor')">
+        <span class="nav-icon">🔮</span> Ad Predictor
+      </div>
+      <div class="nav-item" onclick="showPage('history')">
+        <span class="nav-icon">📋</span> Analysis History
+      </div>
+      <div class="nav-item" onclick="showPage('tips')">
+        <span class="nav-icon">💡</span> Marketing Tips
+      </div>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="user-chip" onclick="logout()">
+        <div class="avatar" id="sidebarAvatar">U</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebarName">User</div>
+          <div class="user-role">Marketer · Sign out</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <!-- Dashboard -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1 class="page-title" id="welcomeMsg">Good morning 👋</h1>
+        <p class="page-sub">Here's your marketing performance overview</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card purple">
+          <div class="stat-label">Analyses Run</div>
+          <div class="stat-value" id="statCount">0</div>
+          <div class="stat-sub">Total predictions made</div>
+        </div>
+        <div class="stat-card pink">
+          <div class="stat-label">Avg Engagement Score</div>
+          <div class="stat-value" id="statAvg">—</div>
+          <div class="stat-sub">Across all your ads</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Best Performing</div>
+          <div class="stat-value" id="statBest">—</div>
+          <div class="stat-sub">Highest score recorded</div>
+        </div>
+      </div>
+      <div class="section-card">
+        <h3>📊 Platform Reference Snapshot <span style="font-size:0.75rem;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:400;">illustrative benchmarks, not validated performance guarantees</span></h3>
+        <div style="overflow-x:auto">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Platform</th>
+                <th>Avg Engagement</th>
+                <th>Best Category</th>
+                <th>Performance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>📘 Facebook</td><td>8.22%</td><td>Delivery & Returns</td><td><div class="progress-bar-wrap" style="width:120px"><div class="progress-bar-fill" style="width:82%;background:#1a4bdb"></div></div></td></tr>
+              <tr><td>📸 Instagram</td><td>7.99%</td><td>Marketing & Pricing</td><td><div class="progress-bar-wrap" style="width:120px"><div class="progress-bar-fill" style="width:79%;background:#3b72f0"></div></div></td></tr>
+              <tr><td>🎬 YouTube</td><td>8.01%</td><td>Product Reviews</td><td><div class="progress-bar-wrap" style="width:120px"><div class="progress-bar-fill" style="width:80%;background:#22c55e"></div></div></td></tr>
+              <tr><td>🐦 Twitter</td><td>8.00%</td><td>News & Delivery</td><td><div class="progress-bar-wrap" style="width:120px"><div class="progress-bar-fill" style="width:76%;background:#64a6f5"></div></div></td></tr>
+              <tr><td>🔴 Reddit</td><td>8.11%</td><td>Pricing Discussions</td><td><div class="progress-bar-wrap" style="width:120px"><div class="progress-bar-fill" style="width:78%;background:#f59e0b"></div></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:1.5rem;text-align:center">
+          <button class="btn-sm accent" onclick="showPage('predictor')">🔮 Predict My Ad Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Predictor -->
+    <div class="page" id="page-predictor">
+      <div class="page-header">
+        <h1 class="page-title">🔮 Ad Predictor</h1>
+        <p class="page-sub">Enter your ad details to get a heuristic engagement estimate and copy improvement ideas</p>
+      </div>
+
+      <div class="predictor-grid">
+        <div class="section-card full">
+          <h3>📝 Ad Content</h3>
+          <div class="form-group">
+            <label>Ad Headline / Title</label>
+            <input type="text" id="adHeadline" placeholder="e.g. Introducing the All-New Premium Smart Watch" maxlength="150">
+          </div>
+          <div class="form-group">
+            <label>Ad Content / Body Text</label>
+            <textarea id="adContent" placeholder="Write your full ad copy here. Include your value proposition, call-to-action, and key selling points..." maxlength="1000" oninput="updateCharCount(this, 'contentCount', 1000)"></textarea>
+            <div class="char-counter"><span id="contentCount">0</span>/1000 characters</div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h3>⚙️ Ad Configuration</h3>
+          <div class="form-group">
+            <label>Target Platform</label>
+            <select id="adPlatform">
+              <option value="">— Select Platform —</option>
+              <option value="Instagram">📸 Instagram</option>
+              <option value="Facebook">📘 Facebook</option>
+              <option value="YouTube">🎬 YouTube</option>
+              <option value="Twitter">🐦 Twitter / X</option>
+              <option value="Reddit">🔴 Reddit</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Post Format</label>
+            <select id="adFormat">
+              <option value="">— Not Specified —</option>
+              <option value="video">🎥 Video</option>
+              <option value="photo">🖼️ Photo</option>
+              <option value="status">✍️ Text Status</option>
+              <option value="link">🔗 Link Post</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Content Category</label>
+            <select id="adTopic">
+              <option value="">— Select Category —</option>
+              <option value="Product">🛍️ Product Promotion</option>
+              <option value="Marketing">📣 General Marketing</option>
+              <option value="Pricing">💰 Pricing / Offers</option>
+              <option value="Delivery">🚚 Delivery / Shipping</option>
+              <option value="Returns">↩️ Returns / Policy</option>
+              <option value="Support">🎧 Support / Service</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Campaign Phase</label>
+            <select id="adPhase">
+              <option value="Pre-Launch">🔜 Pre-Launch</option>
+              <option value="Launch">🚀 Launch</option>
+              <option value="Post-Launch">📈 Post-Launch</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h3>🔖 Additional Details</h3>
+          <div class="form-group">
+            <label>Hashtags (comma-separated)</label>
+            <input type="text" id="adHashtags" placeholder="#NewProduct, #Sale, #Trending">
+          </div>
+          <div class="form-group">
+            <label>Target Audience Sentiment</label>
+            <select id="adSentiment">
+              <option value="Positive">😊 Positive / Enthusiastic</option>
+              <option value="Neutral">😐 Neutral / Informational</option>
+              <option value="Negative">😤 Problem-solving / Pain point</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Intended Emotion</label>
+            <select id="adEmotion">
+              <option value="Excited">🤩 Excited</option>
+              <option value="Happy">😊 Happy</option>
+              <option value="Confused">🤔 Curious / FOMO</option>
+              <option value="Sad">😢 Empathetic</option>
+              <option value="Angry">😤 Urgent / Frustrated</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:1rem">
+        <button class="btn-sm accent" style="padding:0.8rem 2rem;font-size:1rem" onclick="runPrediction()">🔮 Predict Engagement</button>
+        <button class="btn-sm ghost" onclick="clearForm()">🗑️ Clear Form</button>
+      </div>
+
+      <!-- Results -->
+      <div class="results-panel" id="resultsPanel">
+        <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:1.5rem">📊 Analysis Results</h3>
+        
+        <div class="score-display">
+          <div class="score-circle" id="scoreCircle">
+            <svg viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="50" stroke="#d1ddf0" stroke-width="10"/>
+              <circle id="scoreArc" cx="60" cy="60" r="50" stroke="#1a4bdb" stroke-width="10"
+                stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"
+                style="transition:stroke-dashoffset 1s ease"/>
+            </svg>
+            <div class="score-num" id="scoreNum">0</div>
+            <div class="score-label">/ 100</div>
+          </div>
+          <div class="score-info">
+            <div class="verdict-badge" id="verdictBadge">—</div>
+            <div class="verdict-title" id="verdictTitle">—</div>
+            <div class="verdict-desc" id="verdictDesc">—</div>
+            <div class="model-note" id="modelNote">Using the built-in heuristic model.</div>
+          </div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-box">
+            <div class="m-val" id="metricEng">—</div>
+            <div class="m-key">Heuristic Engagement Estimate</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-val" id="metricReach">—</div>
+            <div class="m-key">Expected Reach</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-val" id="metricConv">—</div>
+            <div class="m-key">Conversion Potential</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem">
+            <span style="font-size:0.85rem;color:var(--muted)">Engagement Score</span>
+            <span style="font-size:0.85rem;font-weight:600" id="scoreBarLabel">0%</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="scoreBar" style="width:0%;background:linear-gradient(90deg,var(--accent),#9b5de5)"></div>
+          </div>
+        </div>
+
+        <!-- Platform recommendations -->
+        <div style="margin-bottom:1.5rem">
+          <div style="font-size:0.85rem;color:var(--muted);margin-bottom:0.5rem">🌐 Platform Fit Check</div>
+          <div style="font-size:0.76rem;color:var(--muted);margin-bottom:0.55rem">Post format uses real averages from `Live.csv`; other factors remain heuristic.</div>
+          <div class="platform-chips" id="platformChips"></div>
+        </div>
+
+        <!-- AI Improvement -->
+        <div class="ai-section">
+          <h4>✨ AI-Enhanced Version <span style="font-size:0.75rem;color:var(--muted);font-weight:400;font-family:'DM Sans',sans-serif">Powered by Claude AI</span></h4>
+          <div class="ai-content-box" id="aiContentBox">
+            <div class="ai-spinner" id="aiSpinner" style="display:none">
+              <div class="spinner-dots"><span></span><span></span><span></span></div>
+              Generating AI-enhanced content...
+            </div>
+            <div id="aiOutputText" style="white-space:pre-wrap"></div>
+          </div>
+          <div style="display:flex;gap:0.75rem;margin-top:0.75rem">
+            <button class="btn-sm accent" onclick="generateAIImprovement()">✨ Generate AI Improvement</button>
+            <button class="btn-sm ghost" onclick="copyAI()">📋 Copy</button>
+          </div>
+          <div class="form-group" style="margin-top:0.9rem">
+            <label>Anthropic API Key</label>
+            <div class="password-field">
+              <input type="password" id="aiApiKey" placeholder="sk-ant-..." autocomplete="off" oninput="saveAIKey(this.value)">
+              <button type="button" class="password-toggle" onclick="togglePasswordVisibility('aiApiKey', this)">Show</button>
+            </div>
+            <div class="char-counter" style="text-align:left">
+              Stored locally in your browser only. Required for AI Improvement and AI Tips.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="page" id="page-history">
+      <div class="page-header">
+        <h1 class="page-title">📋 Analysis History</h1>
+        <p class="page-sub">All your past ad predictions and scores</p>
+      </div>
+      <div class="section-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <h3>Recent Analyses</h3>
+          <button class="btn-sm ghost" onclick="clearHistory()">🗑️ Clear All</button>
+        </div>
+        <div id="historyContent">
+          <div style="text-align:center;padding:3rem;color:var(--muted)">
+            <div style="font-size:2rem;margin-bottom:0.5rem">📭</div>
+            No analyses yet. <a style="color:var(--accent);cursor:pointer" onclick="showPage('predictor')">Run your first prediction →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tips -->
+    <div class="page" id="page-tips">
+      <div class="page-header">
+        <h1 class="page-title">💡 Marketing Tips</h1>
+        <p class="page-sub">Practical heuristics and reference notes for improving ad copy</p>
+      </div>
+      <div class="tips-grid">
+        <div class="section-card">
+          <h3>🏆 Platform Insights</h3>
+          <div class="tips-grid" style="margin-top:0.5rem">
+            <div class="tip-card">
+              <div class="tip-icon">📘</div>
+              <h4>Facebook</h4>
+              <p>Best for delivery & returns content. Highest average engagement at 8.22%. Great for community-building posts.</p>
+            </div>
+            <div class="tip-card">
+              <div class="tip-icon">🎬</div>
+              <h4>YouTube</h4>
+              <p>Dominates product reviews. Excels at showcasing features with engaged, long-form content audiences.</p>
+            </div>
+            <div class="tip-card">
+              <div class="tip-icon">📸</div>
+              <h4>Instagram</h4>
+              <p>Top choice for marketing campaigns. Visual-first content drives pricing and promotional engagement.</p>
+            </div>
+            <div class="tip-card">
+              <div class="tip-icon">🔴</div>
+              <h4>Reddit</h4>
+              <p>Often a strong fit for pricing discussions. Authentic, community-driven content can outperform polished sales copy here.</p>
+            </div>
+          </div>
+        </div>
+        <div class="section-card">
+          <h3>📈 Engagement Boosters</h3>
+          <div class="tips-grid" style="margin-top:0.5rem">
+            <div class="tip-card">
+              <div class="tip-icon">❓</div>
+              <h4>Ask Questions</h4>
+              <p>Posts containing questions see 15–20% higher engagement. Invite your audience to share opinions.</p>
+            </div>
+            <div class="tip-card">
+              <div class="tip-icon">#️⃣</div>
+              <h4>Hashtag Strategy</h4>
+              <p>2–4 targeted hashtags outperform posts with no hashtags or excessive ones (10+).</p>
+            </div>
+            <div class="tip-card">
+              <div class="tip-icon">😊</div>
+              <h4>Positive Tone</h4>
+              <p>Positive sentiment posts outperform neutral ones by ~5%. Lead with enthusiasm and value.</p>
+            </div>
+            <div class="tip-card">
+              <div class="tip-icon">🚀</div>
+              <h4>Launch Phase</h4>
+              <p>Pre-launch teaser content generates the most buzz. Build anticipation before your main campaign.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="section-card" style="margin-top:1.25rem">
+        <h3>🎯 AI Content Tips</h3>
+        <div id="aiTipsContent">
+          <div style="text-align:center;padding:2rem;color:var(--muted)">
+            <button class="btn-sm accent" onclick="loadAITips()">✨ Generate Personalized AI Tips</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-title" id="toastTitle"></div>
+  <div class="toast-body" id="toastBody"></div>
+</div>
+
+<script>
+// ===== DATA & STATE =====
+const DATASET_STATS = {
+  platform_scores: { Facebook:0.0822, Instagram:0.07987, Reddit:0.08115, Twitter:0.080025, YouTube:0.080135 },
+  topic_scores: { Delivery:0.08066, Marketing:0.07806, Pricing:0.078095, Product:0.08622, Returns:0.08226, Support:0.07966 },
+  sentiment_scores: { Positive:0.08061, Negative:0.081715, Neutral:0.078 },
+  phase_scores: { Launch:0.08022, 'Post-Launch':0.08046, 'Pre-Launch':0.081285 },
+  emotion_scores: { Excited:0.08222, Happy:0.08035, Confused:0.07894, Sad:0.08242, Angry:0.07922 },
+  median_eng: 0.08060, p25:0.0491, p75:0.1631, p90:0.4119
+};
+
+const PLATFORM_ICONS = { Facebook:'📘', Instagram:'📸', YouTube:'🎬', Twitter:'🐦', Reddit:'🔴' };
+const FORMAT_LABELS = { video: 'Video', photo: 'Photo', status: 'Text Status', link: 'Link Post' };
+const TOPIC_PLATFORM_FIT = {
+  Delivery: { Facebook: 5, Twitter: 3, Reddit: 2, Instagram: 1, YouTube: 0 },
+  Marketing: { Instagram: 7, Facebook: 3, YouTube: 2, Twitter: 1, Reddit: 0 },
+  Pricing: { Reddit: 5, Facebook: 3, Instagram: 2, Twitter: 1, YouTube: 0 },
+  Product: { YouTube: 6, Instagram: 4, Facebook: 3, Reddit: 1, Twitter: 1 },
+  Returns: { Facebook: 5, Reddit: 3, Twitter: 2, Instagram: 1, YouTube: 0 },
+  Support: { Instagram: 7, Facebook: 3, Twitter: 3, Reddit: 2, YouTube: 0 }
+};
+const LIVE_FORMAT_STATS = {
+  source: 'archive (3).zip / Live.csv',
+  overall_mean: 0.07123468720713291,
+  overall_p75: 0.07491304298751182,
+  overall_p90: 0.21041382359629088,
+  shrinkage_k: 250,
+  formats: {
+    link: { count: 63, mean: 0.0801421957029546, adjusted_mean: 0.07302791349150965, score_boost: 0.39 },
+    photo: { count: 4288, mean: 0.03999834941128393, adjusted_mean: 0.04171905958553816, score_boost: -6.49 },
+    status: { count: 365, mean: 0.09563379347713784, adjusted_mean: 0.08571457467332703, score_boost: 3.19 },
+    video: { count: 2334, mean: 0.12456569391013718, adjusted_mean: 0.11940593631570041, score_boost: 10.6 }
+  }
+};
+
+let users = JSON.parse(localStorage.getItem('adpulse_users') || '[]');
+let currentUser = JSON.parse(localStorage.getItem('adpulse_current') || 'null');
+let history = JSON.parse(localStorage.getItem('adpulse_history') || '[]');
+let lastResult = null;
+const ANTHROPIC_API_URL = 'https://api.anthropic.com/v1/messages';
+const ANTHROPIC_MODEL = 'claude-sonnet-4-20250514';
+const AI_KEY_STORAGE = 'adpulse_anthropic_api_key';
+const CTA_WORDS = ['buy', 'shop', 'get', 'try', 'discover', 'learn', 'order', 'click', 'visit', 'grab', 'start', 'join', 'book', 'download', 'sign up'];
+const VALUE_WORDS = ['save', 'free', 'faster', 'easy', 'easier', 'better', 'new', 'improve', 'boost', 'grow', 'discount', 'offer', 'exclusive', 'limited', 'results', 'track', 'tracking', 'support', 'help', 'demo'];
+const GENERIC_PHRASES = ['we are excited', 'we are proud', 'world class', 'leading solution', 'innovative solution', 'best in class', 'high quality', 'great service', 'trusted partner', 'cutting edge', 'seamless experience'];
+const STOP_WORDS = new Set(['the', 'a', 'an', 'and', 'or', 'but', 'to', 'for', 'of', 'in', 'on', 'with', 'at', 'by', 'from', 'is', 'are', 'be', 'your', 'our', 'you', 'we', 'it', 'this', 'that', 'now', 'today']);
+const ENGAGEMENT_RATE_MIN = 0.03;
+const ENGAGEMENT_RATE_MAX = 0.5;
+
+// ===== AUTH =====
+function showLogin() {
+  document.getElementById('registerScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+function showRegister() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('registerScreen').style.display = 'flex';
+}
+
+function handleLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const err = document.getElementById('loginError');
+  if (!email || !password) { showError(err, 'Please fill in all fields.'); return; }
+  const user = users.find(u => u.email === email && u.password === password);
+  if (!user) { showError(err, 'Invalid email or password.'); return; }
+  loginUser(user);
+}
+
+function handleRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const err = document.getElementById('regError');
+  if (!name || !email || !password) { showError(err, 'Please fill in all fields.'); return; }
+  if (password.length < 6) { showError(err, 'Password must be at least 6 characters.'); return; }
+  if (users.find(u => u.email === email)) { showError(err, 'An account with this email already exists.'); return; }
+  const user = { id: Date.now(), name, email, password, createdAt: new Date().toISOString() };
+  users.push(user);
+  localStorage.setItem('adpulse_users', JSON.stringify(users));
+  loginUser(user);
+}
+
+function demoLogin() {
+  const demo = { id: 999, name: 'Demo User', email: 'demo@adpulse.ai', password: 'demo123' };
+  loginUser(demo);
+}
+
+function loginUser(user) {
+  currentUser = user;
+  localStorage.setItem('adpulse_current', JSON.stringify(user));
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('registerScreen').style.display = 'none';
+  document.getElementById('appShell').style.display = 'flex';
+  
+  const initials = user.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('sidebarAvatar').textContent = initials;
+  document.getElementById('sidebarName').textContent = user.name;
+  
+  const hr = new Date().getHours();
+  const greeting = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('welcomeMsg').textContent = `${greeting}, ${user.name.split(' ')[0]} 👋`;
+  
+  loadHistory();
+  updateDashboardStats();
+  showPage('dashboard');
+}
+
+function logout() {
+  currentUser = null;
+  localStorage.removeItem('adpulse_current');
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+function showError(el, msg) {
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 4000);
+}
+
+preloadAIKey();
+
+// Auto-login
+if (currentUser) {
+  document.getElementById('loginScreen').style.display = 'none';
+  loginUser(currentUser);
+}
+
+// ===== NAVIGATION =====
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const navItems = document.querySelectorAll('.nav-item');
+  const names = ['dashboard','predictor','history','tips'];
+  navItems[names.indexOf(name)]?.classList.add('active');
+}
+
+// ===== PREDICTION ENGINE =====
+function countKeywordMatches(textLower, words) {
+  return words.reduce((count, word) => {
+    const pattern = new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+    return count + (pattern.test(textLower) ? 1 : 0);
+  }, 0);
+}
+
+function extractFeatures(text, hashtags) {
+  const textLower = text.toLowerCase();
+  const textLen = text.trim().length;
+  const words = (textLower.match(/\b[a-z0-9']+\b/g) || []);
+  const uniqueWords = new Set(words);
+  const meaningfulWords = words.filter(word => word.length > 2 && !STOP_WORDS.has(word));
+  const sentences = text.split(/[.!?]+/).map(part => part.trim()).filter(Boolean);
+  const hasQuestion = text.includes('?') ? 1 : 0;
+  const hasExclaim = text.includes('!') ? 1 : 0;
+  const ctaCount = countKeywordMatches(textLower, CTA_WORDS);
+  const hashtagCount = (hashtags.match(/#/g) || []).length;
+  const valueWordCount = countKeywordMatches(textLower, VALUE_WORDS);
+  const genericPhraseCount = GENERIC_PHRASES.filter(phrase => textLower.includes(phrase)).length;
+  const uniqueRatio = words.length ? uniqueWords.size / words.length : 0;
+  const repeatedWordHits = words.reduce((count, word, index) => {
+    if (index === 0) return count;
+    return count + (words[index - 1] === word ? 1 : 0);
+  }, 0);
+  const repeatedPhraseHits = /(very\s+very|buy\s+now\s+buy\s+now|limited\s+time\s+limited\s+time|best\s+best)/i.test(textLower) ? 1 : 0;
+  const hasNumber = /\d/.test(text) ? 1 : 0;
+
+  return {
+    textLower,
+    textLen,
+    wordCount: words.length,
+    meaningfulWordCount: meaningfulWords.length,
+    sentenceCount: sentences.length,
+    hasQuestion,
+    hasExclaim,
+    ctaCount,
+    hashtagCount,
+    valueWordCount,
+    genericPhraseCount,
+    uniqueRatio,
+    repeatedWordHits,
+    repeatedPhraseHits,
+    hasNumber
+  };
+}
+
+function getPlatformBaseScore(platform) {
+  const raw = DATASET_STATS.platform_scores[platform] || DATASET_STATS.median_eng;
+  return Math.round((raw - DATASET_STATS.median_eng) * 450);
+}
+
+function getTopicBaseScore(topic) {
+  const raw = DATASET_STATS.topic_scores[topic] || DATASET_STATS.median_eng;
+  return Math.round((raw - DATASET_STATS.median_eng) * 700);
+}
+
+function getTopicPlatformFitBonus(topic, platform) {
+  return TOPIC_PLATFORM_FIT[topic]?.[platform] || 0;
+}
+
+function getFormatBoost(platform, format) {
+  if (platform !== 'Facebook') return 0;
+  return Math.round((LIVE_FORMAT_STATS.formats[format]?.score_boost || 0) * 0.6);
+}
+
+function getLengthScore(features) {
+  if (features.wordCount < 4 || features.textLen < 18) return -20;
+  if (features.textLen < 40) return -12;
+  if (features.textLen < 70) return -4;
+  if (features.textLen <= 220) return 9;
+  if (features.textLen <= 360) return 4;
+  if (features.textLen <= 500) return -2;
+  return -8;
+}
+
+function getValuePropScore(features) {
+  if (features.valueWordCount >= 3 && (features.hasNumber || features.textLower.includes('how to') || features.textLower.includes('why '))) return 10;
+  if (features.valueWordCount >= 2) return 6;
+  if (features.valueWordCount === 1) return 2;
+  return -12;
+}
+
+function getCtaScore(features) {
+  if (features.ctaCount === 0) return -14;
+  if (features.ctaCount === 1) return 7;
+  if (features.ctaCount === 2) return 9;
+  return 5;
+}
+
+function getHashtagScore(features) {
+  if (features.hashtagCount === 0) return 0;
+  if (features.hashtagCount <= 3) return 2;
+  if (features.hashtagCount <= 5) return -4;
+  return -12;
+}
+
+function getClarityScore(features) {
+  let score = 0;
+
+  if (features.meaningfulWordCount < 3) score -= 16;
+  else if (features.meaningfulWordCount < 6) score -= 6;
+
+  if (features.uniqueRatio < 0.45) score -= 12;
+  else if (features.uniqueRatio < 0.62) score -= 6;
+
+  if (features.genericPhraseCount > 0) score -= Math.min(12, features.genericPhraseCount * 5);
+
+  if (features.repeatedWordHits > 0) score -= Math.min(10, features.repeatedWordHits * 3);
+  if (features.repeatedPhraseHits > 0) score -= 6;
+
+  return score;
+}
+
+function getStructureScore(features) {
+  let score = 0;
+
+  if (features.sentenceCount >= 2) score += 3;
+  if (features.hasQuestion) score += 2;
+  if (features.hasExclaim) score += 1;
+
+  return score;
+}
+
+function getSpecificityScore(features) {
+  if (features.hasNumber && features.valueWordCount >= 2) return 3;
+  return 0;
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getHeuristicBreakdown(platform, format, topic, sentiment, phase, emotion, text, hashtags) {
+  const features = extractFeatures(text, hashtags);
+  let rawScore = 20;
+  const reasons = [];
+
+  const platformBase = getPlatformBaseScore(platform);
+  rawScore += platformBase;
+  reasons.push({ label: 'platform', value: platformBase });
+
+  const topicBase = getTopicBaseScore(topic);
+  rawScore += topicBase;
+  reasons.push({ label: 'topic', value: topicBase });
+
+  const formatBoost = getFormatBoost(platform, format);
+  rawScore += formatBoost;
+  reasons.push({ label: 'format', value: formatBoost });
+
+  const sentimentBoosts = { Positive: 2, Neutral: 0, Negative: 1 };
+  rawScore += sentimentBoosts[sentiment] || 0;
+  reasons.push({ label: 'sentiment', value: sentimentBoosts[sentiment] || 0 });
+
+  const phaseBoosts = { 'Pre-Launch': 2, Launch: 1, 'Post-Launch': 0 };
+  rawScore += phaseBoosts[phase] || 0;
+  reasons.push({ label: 'phase', value: phaseBoosts[phase] || 0 });
+
+  const emotionBoosts = { Excited: 2, Happy: 2, Confused: -1, Sad: 0, Angry: -2 };
+  rawScore += emotionBoosts[emotion] || 0;
+  reasons.push({ label: 'emotion', value: emotionBoosts[emotion] || 0 });
+
+  const textLenBoost = getLengthScore(features);
+  rawScore += textLenBoost;
+  reasons.push({ label: 'text_length', value: textLenBoost });
+
+  const structureBoost = getStructureScore(features);
+  rawScore += structureBoost;
+  reasons.push({ label: 'structure', value: structureBoost });
+
+  const valuePropBoost = getValuePropScore(features);
+  rawScore += valuePropBoost;
+  reasons.push({ label: 'value_prop', value: valuePropBoost });
+
+  const specificityBoost = getSpecificityScore(features);
+  rawScore += specificityBoost;
+  reasons.push({ label: 'specificity', value: specificityBoost });
+
+  const ctaBoost = getCtaScore(features);
+  rawScore += ctaBoost;
+  reasons.push({ label: 'cta', value: ctaBoost });
+
+  const hashtagBoost = getHashtagScore(features);
+  rawScore += hashtagBoost;
+  reasons.push({ label: 'hashtags', value: hashtagBoost });
+
+  const clarityBoost = getClarityScore(features);
+  rawScore += clarityBoost;
+  reasons.push({ label: 'clarity', value: clarityBoost });
+
+  const platformTopicBonus = getTopicPlatformFitBonus(topic, platform);
+  rawScore += platformTopicBonus;
+  reasons.push({ label: 'alignment', value: platformTopicBonus });
+
+  const score = Math.max(10, Math.min(96, Math.round(rawScore)));
+  return { score, rawScore, features, reasons };
+}
+
+function predictEngagementRate(platform, format, topic, sentiment, phase, emotion, text, hashtags) {
+  const breakdown = getHeuristicBreakdown(platform, format, topic, sentiment, phase, emotion, text, hashtags);
+  const platformBase = DATASET_STATS.platform_scores[platform] || DATASET_STATS.median_eng;
+  const topicBase = DATASET_STATS.topic_scores[topic] || DATASET_STATS.median_eng;
+  const formatBase = platform === 'Facebook'
+    ? (LIVE_FORMAT_STATS.formats[format]?.adjusted_mean || LIVE_FORMAT_STATS.overall_mean)
+    : LIVE_FORMAT_STATS.overall_mean;
+  const blendedBase = (platformBase * 0.35) + (topicBase * 0.25) + (formatBase * 0.4);
+  const scoreOffset = (breakdown.score - 50) * 0.0014;
+  const estimate = blendedBase + scoreOffset;
+
+  return Math.max(ENGAGEMENT_RATE_MIN, Math.min(ENGAGEMENT_RATE_MAX, estimate));
+}
+
+function computeScore(platform, format, topic, sentiment, phase, emotion, text, hashtags) {
+  return getHeuristicBreakdown(platform, format, topic, sentiment, phase, emotion, text, hashtags).score;
+}
+
+function getPlatformRankings(format, topic, sentiment, phase, emotion, text, hashtags, selectedPlatform) {
+  const platforms = ['Instagram', 'Facebook', 'YouTube', 'Twitter', 'Reddit'];
+  const ranked = platforms.map(name => ({
+    name,
+    score: computeScore(name, format, topic, sentiment, phase, emotion, text, hashtags),
+    selected: name === selectedPlatform
+  })).sort((a, b) => b.score - a.score);
+
+  const bestScore = ranked[0]?.score ?? 0;
+  return ranked.map((item, index) => ({
+    name: item.name,
+    selected: item.selected,
+    score: item.score,
+    recommended: index === 0 || item.score >= bestScore - 3
+  }));
+}
+
+function runPrediction() {
+  const headline = document.getElementById('adHeadline').value.trim();
+  const content = document.getElementById('adContent').value.trim();
+  const platform = document.getElementById('adPlatform').value;
+  const format = document.getElementById('adFormat').value;
+  const topic = document.getElementById('adTopic').value;
+  const phase = document.getElementById('adPhase').value;
+  const hashtags = document.getElementById('adHashtags').value;
+  const sentiment = document.getElementById('adSentiment').value;
+  const emotion = document.getElementById('adEmotion').value;
+  
+  if (!content || !platform || !topic || !format) {
+    showToast('⚠️ Missing Fields', 'Please fill in Ad Content, Platform, Post Format, and Category.', true);
+    return;
+  }
+  
+  const fullText = (headline + ' ' + content).trim();
+  const predictedRate = predictEngagementRate(platform, format, topic, sentiment, phase, emotion, fullText, hashtags);
+  const score = computeScore(platform, format, topic, sentiment, phase, emotion, fullText, hashtags);
+  const modelSource = 'Heuristic';
+  const modelNote = 'Using the built-in heuristic model. This score is rule-based, and the engagement estimate is a bounded heuristic.';
+  
+  // Determine verdict
+  let verdictClass, verdictIcon, verdictTitle, verdictDesc;
+  if (score >= 70) {
+    verdictClass = 'great'; verdictIcon = '🟢';
+    verdictTitle = 'Strong Heuristic Fit';
+    verdictDesc = 'This draft lines up well with the app’s internal engagement heuristics: solid structure, good platform fit, and useful copy signals.';
+  } else if (score >= 45) {
+    verdictClass = 'ok'; verdictIcon = '🟡';
+    verdictTitle = 'Promising, With Room To Improve';
+    verdictDesc = 'The draft has a reasonable base, but a clearer CTA, tighter platform fit, or stronger structure could improve the estimate.';
+  } else {
+    verdictClass = 'poor'; verdictIcon = '🔴';
+    verdictTitle = 'Weak Heuristic Fit';
+    verdictDesc = 'This draft misses several signals the app looks for, such as balanced length, a clear CTA, or a better topic-platform match.';
+  }
+  
+  // Show results panel
+  const panel = document.getElementById('resultsPanel');
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  
+  // Animate score circle
+  setTimeout(() => {
+    document.getElementById('scoreNum').textContent = score;
+    const circumference = 314;
+    const offset = circumference - (score / 100) * circumference;
+    document.getElementById('scoreArc').style.strokeDashoffset = offset;
+    
+    const arcColor = score >= 70 ? '#22c55e' : score >= 45 ? '#f59e0b' : '#ef4444';
+    document.getElementById('scoreArc').style.stroke = arcColor;
+  }, 100);
+  
+  const barColor = score >= 70 ? '#22c55e' : score >= 45 ? '#f59e0b' : '#ef4444';
+  document.getElementById('scoreBar').style.width = score + '%';
+  document.getElementById('scoreBar').style.background = barColor;
+  document.getElementById('scoreBarLabel').textContent = score + '%';
+  
+  // Verdict
+  const badge = document.getElementById('verdictBadge');
+  badge.className = `verdict-badge ${verdictClass}`;
+  badge.textContent = verdictIcon + ' ' + (verdictClass === 'great' ? 'Great!' : verdictClass === 'ok' ? 'Decent' : 'Needs Work');
+  document.getElementById('verdictTitle').textContent = verdictTitle;
+  document.getElementById('verdictDesc').textContent = verdictDesc;
+  document.getElementById('modelNote').innerHTML = `<strong>Prediction Source:</strong> ${escapeHtml(modelSource)}<br>${escapeHtml(modelNote)}`;
+  
+  // Metrics
+  const engagementPct = Math.max(0, predictedRate * 100);
+  document.getElementById('metricEng').textContent = engagementPct.toFixed(1) + '%';
+  document.getElementById('metricReach').textContent = score >= 70 ? 'High' : score >= 45 ? 'Medium' : 'Low';
+  document.getElementById('metricConv').textContent = score >= 70 ? 'Strong' : score >= 45 ? 'Moderate' : 'Weak';
+  
+  // Platform chips
+  const platforms = getPlatformRankings(format, topic, sentiment, phase, emotion, fullText, hashtags, platform);
+  document.getElementById('platformChips').innerHTML = platforms.map(p => `
+    <div class="platform-chip ${p.recommended ? 'recommended' : ''}">
+      ${PLATFORM_ICONS[p.name]} ${p.name} ${p.selected ? '(selected)' : p.recommended ? '✓ best fit' : `(${p.score})`}
+    </div>
+  `).join('');
+  
+  // Reset AI box
+  document.getElementById('aiOutputText').textContent = '';
+  document.getElementById('aiSpinner').style.display = 'none';
+  
+  // Save to history
+  lastResult = { headline, content, platform, format, topic, phase, hashtags, sentiment, emotion, score, predictedRate, verdict: verdictClass, timestamp: new Date().toISOString() };
+  saveToHistory(lastResult);
+  updateDashboardStats();
+  
+  showToast('✅ Analysis Complete', `${modelSource} engagement score: ${score}/100`, false);
+}
+
+// ===== AI =====
+function saveAIKey(key) {
+  const value = (key || '').trim();
+  if (value) localStorage.setItem(AI_KEY_STORAGE, value);
+  else localStorage.removeItem(AI_KEY_STORAGE);
+}
+
+function getAIKey() {
+  return (document.getElementById('aiApiKey')?.value || localStorage.getItem(AI_KEY_STORAGE) || '').trim();
+}
+
+function preloadAIKey() {
+  const savedKey = localStorage.getItem(AI_KEY_STORAGE);
+  const input = document.getElementById('aiApiKey');
+  if (savedKey && input) input.value = savedKey;
+}
+
+async function callAnthropicAPI(prompt, maxTokens) {
+  const apiKey = getAIKey();
+  if (!apiKey) {
+    throw new Error('Add your Anthropic API key first, then try again.');
+  }
+  saveAIKey(apiKey);
+
+  let response;
+  try {
+    response = await fetch(ANTHROPIC_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: ANTHROPIC_MODEL,
+        max_tokens: maxTokens,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+  } catch {
+    throw new Error('Could not reach Anthropic. Check your internet connection or CORS/network restrictions.');
+  }
+
+  let data = {};
+  try { data = await response.json(); } catch {}
+
+  if (!response.ok) {
+    const details = data?.error?.message || `Request failed with status ${response.status}.`;
+    throw new Error(details);
+  }
+
+  const text = data?.content?.map(c => c?.text || '').join('').trim();
+  if (!text) {
+    throw new Error('AI response was empty. Please try again.');
+  }
+
+  return text;
+}
+
+// ===== AI IMPROVEMENT =====
+async function generateAIImprovement() {
+  const headline = document.getElementById('adHeadline').value.trim();
+  const content = document.getElementById('adContent').value.trim();
+  const platform = document.getElementById('adPlatform').value;
+  const format = document.getElementById('adFormat').value;
+  const topic = document.getElementById('adTopic').value;
+  
+  if (!content) { showToast('⚠️', 'Please enter ad content first.', true); return; }
+  
+  document.getElementById('aiSpinner').style.display = 'flex';
+  document.getElementById('aiOutputText').textContent = '';
+  
+  const prompt = `You are an expert digital marketing copywriter. Improve the following advertisement for ${platform || 'social media'} in the ${topic || 'marketing'} category.
+
+ORIGINAL AD:
+${headline ? 'Headline: ' + headline + '\n' : ''}Content: ${content}
+
+Rewrite and enhance this ad by:
+1. Adding a compelling call-to-action
+2. Creating urgency or FOMO
+3. Using power words and emotional triggers
+4. Optimizing for ${platform || 'social media'} best practices
+5. Matching the ${format ? FORMAT_LABELS[format] || format : 'selected'} post format
+6. Including 2-3 relevant hashtag suggestions
+
+Format your response as:
+HEADLINE: [improved headline]
+BODY: [improved body copy]
+HASHTAGS: [suggested hashtags]
+WHY IT WORKS: [brief explanation of improvements made]`;
+
+  try {
+    const text = await callAnthropicAPI(prompt, 1000);
+    document.getElementById('aiSpinner').style.display = 'none';
+    document.getElementById('aiOutputText').textContent = text;
+    showToast('✨ AI Improvement Ready', 'Your enhanced ad copy is ready!', false);
+  } catch (err) {
+    document.getElementById('aiSpinner').style.display = 'none';
+    document.getElementById('aiOutputText').textContent = `⚠️ ${err.message || 'Could not connect to AI service. Please check your connection and try again.'}`;
+  }
+}
+
+function copyAI() {
+  const text = document.getElementById('aiOutputText').textContent;
+  if (!text) { showToast('⚠️', 'No AI content to copy.', true); return; }
+  navigator.clipboard.writeText(text).then(() => showToast('📋 Copied!', 'AI content copied to clipboard.', false));
+}
+
+// ===== HISTORY =====
+function saveToHistory(result) {
+  history.unshift(result);
+  if (history.length > 50) history = history.slice(0, 50);
+  localStorage.setItem('adpulse_history', JSON.stringify(history));
+  loadHistory();
+}
+
+function loadHistory() {
+  const container = document.getElementById('historyContent');
+  if (history.length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:3rem;color:var(--muted)">
+      <div style="font-size:2rem;margin-bottom:0.5rem">📭</div>
+      No analyses yet. <a style="color:var(--accent);cursor:pointer" onclick="showPage('predictor')">Run your first prediction →</a>
+    </div>`;
+    return;
+  }
+  container.innerHTML = `<table class="history-table">
+    <thead><tr>
+      <th>Ad Content</th><th>Platform</th><th>Format</th><th>Category</th><th>Score</th><th>Verdict</th><th>Date</th>
+    </tr></thead>
+    <tbody>${history.map(h => `<tr>
+      <td><div class="text-truncate">${escapeHtml(h.headline || ((h.content || '').slice(0,50) + (((h.content || '').length > 50) ? '...' : '')))}</div></td>
+      <td>${PLATFORM_ICONS[h.platform]||''} ${escapeHtml(h.platform || '—')}</td>
+      <td>${escapeHtml(FORMAT_LABELS[h.format] || '—')}</td>
+      <td><span class="tag">${escapeHtml(h.topic || '—')}</span></td>
+      <td><span class="score-pill ${h.score>=70?'high':h.score>=45?'mid':'low'}">${h.score}/100</span></td>
+      <td>${h.verdict==='great'?'🟢 Great':h.verdict==='ok'?'🟡 Decent':'🔴 Needs Work'}</td>
+      <td style="color:var(--muted);font-size:0.82rem">${new Date(h.timestamp).toLocaleDateString()}</td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+function clearHistory() {
+  if (confirm('Clear all analysis history?')) {
+    history = [];
+    localStorage.setItem('adpulse_history', JSON.stringify(history));
+    loadHistory();
+    updateDashboardStats();
+    showToast('🗑️ Cleared', 'History has been cleared.', false);
+  }
+}
+
+function updateDashboardStats() {
+  document.getElementById('statCount').textContent = history.length;
+  if (history.length > 0) {
+    const avg = Math.round(history.reduce((a,b) => a + b.score, 0) / history.length);
+    const best = Math.max(...history.map(h => h.score));
+    document.getElementById('statAvg').textContent = avg + '/100';
+    document.getElementById('statBest').textContent = best + '/100';
+  } else {
+    document.getElementById('statAvg').textContent = '—';
+    document.getElementById('statBest').textContent = '—';
+  }
+}
+
+// ===== AI TIPS =====
+async function loadAITips() {
+  const container = document.getElementById('aiTipsContent');
+  container.innerHTML = `<div style="display:flex;align-items:center;gap:8px;color:var(--muted);padding:1rem">
+    <div class="spinner-dots"><span></span><span></span><span></span></div> Generating personalized tips...
+  </div>`;
+  
+  const recentPlatforms = [...new Set(history.slice(0,5).map(h=>h.platform))].join(', ') || 'Instagram, Facebook';
+  const avgScore = history.length > 0 ? Math.round(history.reduce((a,b)=>a+b.score,0)/history.length) : 50;
+  
+  try {
+    const text = await callAnthropicAPI(
+      `Give me 5 specific, actionable marketing tips for improving social media ad performance. 
+      The marketer primarily uses: ${recentPlatforms}. Their average engagement score is ${avgScore}/100.
+      Format as a numbered list. Each tip should be 2-3 sentences. Make them practical, concrete, and framed as heuristic guidance rather than validated proof.`,
+      800
+    );
+    container.innerHTML = `<div style="white-space:pre-wrap;line-height:1.8;padding:0.5rem;font-size:0.92rem">${text}</div>`;
+  } catch (err) {
+    container.innerHTML = `<div style="color:var(--muted);padding:1rem">Could not load AI tips: ${err.message || 'unknown error'}.</div>`;
+  }
+}
+
+// ===== UTILITIES =====
+function clearForm() {
+  document.getElementById('adHeadline').value = '';
+  document.getElementById('adContent').value = '';
+  document.getElementById('adPlatform').value = '';
+  document.getElementById('adFormat').value = '';
+  document.getElementById('adTopic').value = '';
+  document.getElementById('adPhase').value = 'Pre-Launch';
+  document.getElementById('adHashtags').value = '';
+  document.getElementById('adSentiment').value = 'Positive';
+  document.getElementById('adEmotion').value = 'Excited';
+  document.getElementById('contentCount').textContent = '0';
+  document.getElementById('resultsPanel').style.display = 'none';
+}
+
+function updateCharCount(el, counterId, max) {
+  document.getElementById(counterId).textContent = el.value.length;
+}
+
+function showToast(title, body, isError = false) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastBody').textContent = body;
+  t.style.borderColor = isError ? 'rgba(255,101,132,0.4)' : 'var(--border)';
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3500);
+}
+
+function togglePasswordVisibility(inputId, button) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const isVisible = input.type === 'text';
+  input.type = isVisible ? 'password' : 'text';
+  button.textContent = isVisible ? 'Show' : 'Hide';
+  button.setAttribute('aria-pressed', String(!isVisible));
+}
+
+// Enter key support for auth
+document.getElementById('loginPassword').addEventListener('keydown', e => { if(e.key==='Enter') handleLogin(); });
+document.getElementById('regPassword') && document.getElementById('regPassword').addEventListener('keydown', e => { if(e.key==='Enter') handleRegister(); });
+</script>
+</body>
+</html>
